@@ -51,4 +51,10 @@ async function cancelBooking(req, res) {
   res.status(204).end();
 }
 
-module.exports = { listRooms, availability, createBooking, myBookings, cancelBooking };
+async function history(req, res) {
+  const list = await Booking.find({ user: req.userId, endTime: { $lte: new Date() } })
+    .populate('room', 'name').sort('-startTime');
+  res.json(list);
+}
+
+module.exports = { listRooms, availability, createBooking, myBookings, cancelBooking, history };

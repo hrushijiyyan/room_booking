@@ -13,8 +13,9 @@ export default function Login({ onLogin }) {
     setError('');
     try {
       if (isNew) await api('/auth/register', 'POST', form);
-      const { token } = await api('/auth/login', 'POST', form);
-      localStorage.setItem('token', token);
+      const { token, name } = await api('/auth/login', 'POST', form);
+localStorage.setItem('token', token);
+localStorage.setItem('name', name);
       onLogin(token);
     } catch (err) {
       setError(err.message);

@@ -7,6 +7,7 @@ const time = (d) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute
 export default function Bookings() {
   const [rooms, setRooms] = useState([]);
   const [roomId, setRoomId] = useState('');
+  const [people, setPeople] = useState(1);
   const [date, setDate] = useState(today);
   const [slots, setSlots] = useState([]);
   const [mine, setMine] = useState([]);
@@ -46,17 +47,34 @@ export default function Bookings() {
     setVersion((v) => v + 1);
   }
 
+  const fitting = rooms.filter((r) => r.capacity >= people);
+  const upcoming = slots.filter((s) => new Date(s.startTime) > Date.now());
+
+  function changePeople(value) {
+    setPeople(value);
+    setRoomId(rooms.find((r) => r.capacity >= value)?._id || '');
+    setSlots([]);
+    setMessage('');
+    setVersion((v) => v + 1);
+  }
+
   return (
     <>
       <p>
+        <select value={people} onChange={(e) => changePeople(Number(e.target.value))}>
+          <option value={1}>Any size</option>
+          <option value={5}>5+ people</option>
+          <option value={10}>10+ people</option>
+          <option value={20}>20+ people</option>
+        </select>
         <select value={roomId} onChange={(e) => setRoomId(e.target.value)}>
-          {rooms.map((r) => <option key={r._id} value={r._id}>{r.name}</option>)}
+          {fitting.map((r) => <option key={r._id} value={r._id}>{r.name} ({r.capacity} seats)</option>)}
         </select>
         <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
       </p>
       <p>{message}</p>
       <div className="slots">
-        {slots.map((s) => (
+        {upcoming.map((s) => (
           <button key={s.startTime} disabled={!s.available}
             onClick={() => act(() => api('/bookings', 'POST', { roomId, startTime: s.startTime }), 'Booked')}>
             {time(s.startTime)}
@@ -68,7 +86,7 @@ export default function Bookings() {
       <ul>
         {mine.map((b) => (
           <li key={b._id}>
-            {b.room?.name}, {new Date(b.startTime).toLocaleString()}{' '}
+            <span>{b.room?.name}, {new Date(b.startTime).toLocaleString()}</span>
             <button onClick={() => act(() => api(`/bookings/${b._id}`, 'DELETE'), 'Cancelled')}>Cancel</button>
           </li>
         ))}
