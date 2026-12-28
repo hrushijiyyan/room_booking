@@ -24,6 +24,7 @@ app.use((err, req, res, next) => {
 });
 
 async function start() {
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is missing');
   await mongoose.connect(process.env.MONGO_URI);
   await require('./models/Booking').init(); // unique index is ready before requests arrive
   console.log('MongoDB connected');
