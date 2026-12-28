@@ -143,17 +143,27 @@ I used Code0 with free OpenRouter models. I also used another AI assistant for g
 - **Verified:** The first plan checked for a conflict and then created the booking, so two requests could both pass the check.
 - **Outcome:** I had the plan revised to use a unique index. A test with simultaneous requests gave one booking and one refusal.
 
+![Approved plan using a unique index](screenshots/code0-plan.png)
+
 ### 2. Building the models
 - **Help:** Code0 updated the error handler, added the Room and Booking models and a room seed script, and started the routes.
 - **Verified:** I checked the unique index in the Booking model and ran the seed script.
 - **Outcome:** The free model looped and then reached its daily limit, so I completed the controller and routes outside Code0. The seed script and error handler were changed later.
+
+![Three of four tasks done, then the daily limit](screenshots/code0-build.png)
 
 ### 3. Security review
 - **Help:** Code0 reviewed authentication and booking and listed risks.
 - **Verified:** One report said unsigned or expired tokens would be accepted. `jsonwebtoken` rejects both, so that claim was wrong.
 - **Outcome:** I added a startup check for a missing `JWT_SECRET`. Rate limiting and password rules remain limitations.
 
+![Code0 findings](screenshots/code0-security.png)
+
+![Unsigned and expired tokens are rejected](screenshots/token-check.png)
+
 ### 4. Writing tests
 - **Help:** Code0 wrote the first version of the API tests.
 - **Verified:** I ran them and changed the `409` response to `400` to confirm a test would fail. This showed that a failed run left a booking behind, which broke later runs. Code0 had also read `.env` and hung while starting the server.
 - **Outcome:** I stopped it, replaced the secret, and replaced the test file with a version that uses a new slot each run and always cleans up.
+
+![Test file written, .env read, server start hanging](screenshots/code0-tests.png)
